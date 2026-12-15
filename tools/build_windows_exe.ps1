@@ -96,6 +96,7 @@ namespace SPP2433
         }
 
         $launcherPath = Join-Path $repoRoot "dist\PointCloudEvaluation-$Version.exe"
+        New-Item -ItemType Directory -Path (Split-Path -Parent $launcherPath) -Force | Out-Null
         $launcherSourcePath = Join-Path $repoRoot "tools\CachedLauncher.cs"
         & $compilerPath `
             /nologo `

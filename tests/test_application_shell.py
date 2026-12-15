@@ -104,7 +104,7 @@ class ApplicationShellTests(unittest.TestCase):
         finally:
             window.deleteLater()
 
-    def test_workspace_pages_fit_the_available_width_in_both_languages(self):
+    def test_workspace_pages_are_accessible_in_both_languages(self):
         window = MainWindow()
         try:
             window.resize(1280, 800)
@@ -112,19 +112,31 @@ class ApplicationShellTests(unittest.TestCase):
             panel = window.control_panel
             panel.add_dataset_to_list("Source")
             panel.add_dataset_to_list("Reference")
+
+            def check_page_width(scroll):
+                self.app.processEvents()
+                page = scroll.widget()
+                viewport = scroll.viewport()
+                scrollbar = scroll.horizontalScrollBar()
+                overflow = max(0, page.width() - viewport.width())
+                self.assertEqual(scrollbar.maximum(), overflow)
+                if overflow:
+                    self.assertTrue(scrollbar.isVisible())
+                    scrollbar.setValue(overflow)
+                    self.assertLessEqual(page.mapTo(viewport, page.rect().topRight()).x(), viewport.rect().right())
+                    scrollbar.setValue(0)
+
             for language in ("en", "de"):
                 window.set_language(language, persist=False)
                 for index in range(panel.tabs.count()):
                     with self.subTest(language=language, tab=panel.tabs.tabText(index)):
                         panel.tabs.setCurrentIndex(index)
-                        self.app.processEvents()
                         scroll = panel.tabs.widget(index)
-                        self.assertLessEqual(scroll.widget().width(), scroll.viewport().width())
-                        if index == 3:
+                        check_page_width(scroll)
+                        if scroll.widget().isAncestorOf(panel.method_pages):
                             for method in range(panel.alignment_method_combo.count()):
                                 panel.alignment_method_combo.setCurrentIndex(method)
-                                self.app.processEvents()
-                                self.assertLessEqual(scroll.widget().width(), scroll.viewport().width())
+                                check_page_width(scroll)
         finally:
             window.deleteLater()
 

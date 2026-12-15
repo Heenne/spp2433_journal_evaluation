@@ -1197,7 +1197,6 @@ class ControlPanel(QWidget):
             scroll.setObjectName("toolPageScroll")
             scroll.setWidgetResizable(True)
             scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-            scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
             scroll.setWidget(widget)
             scroll.viewport().setObjectName("toolPageViewport")
             return scroll
@@ -1270,7 +1269,7 @@ class ControlPanel(QWidget):
         for form in (colors_layout, error_map_form, preview_colour_form, preview_axes_form, preview_legend_form,
                      voxel_fields, zscore_layout, sor_layout, bbox_layout, manual_form,
                      icp_layout, legacy_global_layout, auto_layout, comparison_layout, export_options_layout):
-            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
             form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
             form.setVerticalSpacing(3)

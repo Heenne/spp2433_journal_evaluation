@@ -74,7 +74,7 @@ class ProjectStateTests(unittest.TestCase):
             stub = SimpleNamespace(
                 datasets=[source, reference],
                 _pending_project_comparisons=[{"filepath": source_path, "last_comparison": report}],
-                _comparison_input_signature=MainWindow._comparison_input_signature,
+                _comparison_signature_matches=MainWindow._comparison_signature_matches,
                 _show_saved_comparison_for_source=lambda: None,
             )
             MainWindow._restore_saved_comparisons(stub)
@@ -218,7 +218,7 @@ class ProjectStateTests(unittest.TestCase):
             with open(filepath, "r") as project_file:
                 saved = json.load(project_file)
 
-        self.assertEqual(saved["format_version"], 3)
+        self.assertEqual(saved["format_version"], 4)
         self.assertEqual(
             saved["camera_view"],
             {"elevation": -30.0, "azimuth": -45.0, "roll": 180.0},
@@ -226,8 +226,8 @@ class ProjectStateTests(unittest.TestCase):
         self.assertEqual(
             saved["datasets"],
             [
-                {"filepath": "first.csv", "visible": True},
-                {"filepath": "second.csv", "visible": False},
+                {"filepath": "first.csv", "visible": True, "settings": {}},
+                {"filepath": "second.csv", "visible": False, "settings": {}},
             ],
         )
         self.assertFalse(window.project_dirty)
