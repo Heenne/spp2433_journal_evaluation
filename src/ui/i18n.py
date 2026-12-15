@@ -196,6 +196,7 @@ DE = {
     "Height map (Z coordinate)": "Höhenkarte (Z-Koordinate)",
     "Height map (Z)": "Höhenkarte (Z)",
     "Show legend": "Legende anzeigen",
+    "Show colour scale": "Farbskala anzeigen",
     "Heatmap:": "Heatmap:",
     "Height map:": "Höhenkarte:",
     "Heatmap colours:": "Heatmap-Farben:",

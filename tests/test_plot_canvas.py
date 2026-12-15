@@ -250,6 +250,42 @@ class PointwiseErrorMapPlotTests(unittest.TestCase):
             self.assertEqual(exported_point_counts, [2])
         canvas.deleteLater()
 
+    def test_heightmap_retains_point_colours_when_the_scale_is_hidden(self):
+        points = pd.DataFrame({"X": [0., 1., 2.], "Y": [1., 0., 2.], "Z": [-2., 0., 3.]})
+        dataset = {"name": "cloud", "visible": True, "df": points, "df_filtered": points, "settings": {}}
+        options = {"use_heightmap": True, "show_colourbar": False, "heightmap_colormap": "cividis"}
+        canvas = PlotCanvas()
+        self.addCleanup(canvas.deleteLater)
+        canvas.set_preview_options({"use_heightmap": True, "heightmap_colormap": "cividis"})
+        canvas.plot_datasets([dataset])
+        self.assertEqual(len(canvas.fig.axes), 2)
+        canvas.set_preview_options(options)
+        self.assertEqual(len(canvas.fig.axes), 1)
+        np.testing.assert_array_equal(canvas.axes.collections[0].get_array(), points["Z"])
+
+        window = MainWindow.__new__(MainWindow)
+        view_state = window._export_view_state(canvas)
+        savefig = Figure.savefig
+
+        def check_export(figure, *args, **kwargs):
+            self.assertEqual(len(figure.axes), 1)
+            scatter = figure.axes[0].collections[0]
+            np.testing.assert_array_equal(scatter.get_array(), points["Z"])
+            self.assertEqual(scatter.get_cmap().name, "cividis")
+            self.assertEqual(scatter.get_clim(), (-2.0, 3.0))
+            return savefig(figure, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(Figure, "savefig", check_export):
+            for use_display_points in (True, False):
+                with self.subTest(use_display_points=use_display_points):
+                    output = os.path.join(directory, f"heightmap_{use_display_points}.png")
+                    window.export_full_resolution_background(
+                        [dataset], output, view_state, export_options=options, use_display_points=use_display_points,
+                    )
+                    self.assertGreater(os.path.getsize(output), 0)
+        canvas.set_preview_options({"show_colourbar": True})
+        self.assertEqual(len(canvas.fig.axes), 2)
+
     def test_toolbar_plot_export_uses_full_resolution_not_the_live_preview_sample(self):
         window = MainWindow.__new__(MainWindow)
         preview_options = {"limit_preview_points": True, "preview_point_limit": 1_000}

@@ -211,6 +211,29 @@ class ManualFineAlignmentControlTests(unittest.TestCase):
         self.assertFalse(panel.export_heightmap_check.isChecked())
         panel.deleteLater()
 
+    def test_colour_scale_visibility_is_saved_for_export_and_live_preview(self):
+        panel = ControlPanel()
+        restored = ControlPanel()
+        try:
+            panel.export_heightmap_check.setChecked(True)
+            panel.export_show_colourbar_check.setChecked(False)
+            restored.load_export_profiles(panel.export_profiles_data())
+            self.assertTrue(restored.get_export_options()["use_heightmap"])
+            self.assertFalse(restored.get_export_options()["show_colourbar"])
+            restored.apply_export_options({"use_heightmap": True})
+            self.assertTrue(restored.get_export_options()["show_colourbar"])
+
+            panel.preview_use_heightmap_check.setChecked(True)
+            panel.preview_show_colourbar_check.setChecked(False)
+            restored.load_preview_plot_settings(panel.get_preview_plot_settings())
+            self.assertTrue(restored.get_preview_plot_settings()["use_heightmap"])
+            self.assertFalse(restored.get_preview_plot_settings()["show_colourbar"])
+            restored.load_preview_plot_settings({})
+            self.assertTrue(restored.get_preview_plot_settings()["show_colourbar"])
+        finally:
+            panel.deleteLater()
+            restored.deleteLater()
+
     def test_z_axis_export_spacing_and_tick_count_are_saved_and_restored(self):
         import json
         panel = ControlPanel()

@@ -2472,6 +2472,8 @@ class MainWindow(QMainWindow):
         axis_tick_font_size = float(export_options.get("axis_tick_font_size", 10.0))
 
         def add_colourbar(mappable, label):
+            if not export_options.get("show_colourbar", True):
+                return
             colourbar = figure.colorbar(
                 mappable, ax=axes, pad=0.1,
                 shrink=float(export_options.get("colourbar_height", 1.0)),

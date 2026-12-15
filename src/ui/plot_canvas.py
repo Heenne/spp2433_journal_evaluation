@@ -20,7 +20,8 @@ class PlotCanvas(FigureCanvas):
         self._last_datasets = []
         self.preview_options = {
             "use_heatmap": True, "use_heightmap": False, "heatmap_colormap": "auto",
-            "heightmap_colormap": "viridis", "colourbar_height": 1.0, "colourbar_decimals": 2,
+            "heightmap_colormap": "viridis", "show_colourbar": True,
+            "colourbar_height": 1.0, "colourbar_decimals": 2,
             "colourbar_label": "", "colourbar_label_font_size": 10.0,
             "colourbar_tick_font_size": 10.0, "point_size": 10.0,
             "x_label": "X", "y_label": "Y", "z_label": "Z",
@@ -238,6 +239,8 @@ class PlotCanvas(FigureCanvas):
         colorbar_format = f"%.{int(options.get('colourbar_decimals', 2))}f"
 
         def add_colorbar(mappable, label):
+            if not options.get("show_colourbar", True):
+                return None
             colorbar = self.fig.colorbar(
                 mappable, ax=self.axes, pad=0.1,
                 shrink=float(options.get("colourbar_height", 1.0)), format=colorbar_format,
@@ -328,7 +331,7 @@ class PlotCanvas(FigureCanvas):
                         label=display_name, axlim_clip=True,
                     )
                     cb = add_colorbar(scatter, colourbar_label)
-                    if mean_marker is not None and np.isfinite(mean_marker):
+                    if cb is not None and mean_marker is not None and np.isfinite(mean_marker):
                         cb.ax.axhline(float(mean_marker), color="white", linewidth=1.5)
                         cb.ax.axhline(float(mean_marker), color="black", linewidth=0.5, linestyle="--")
                     colorbar_added = True

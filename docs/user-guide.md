@@ -83,6 +83,7 @@ Save the project after calculation to retain the numeric report. The display col
 - **Export filtered** writes a new CSV with the selected cloud's current transforms and enabled filters. The original file stays unchanged.
 - **Export centered** creates a separate copy translated to its centroid; it does not alter the source cloud in the project.
 - Open **Export** to configure plot appearance, profiles, preview settings, and plot export. Use the preview to check labels, axes, legend, and colour scale before saving a figure.
+- Clear **Show colour scale** in **Export Appearance** to hide the scale while keeping points coloured by height or error. For exports that use the live plot appearance, use the same checkbox under **Preview Plot**.
 - Project export profiles and preview-plot settings are stored in the project. Create a named export profile for each cloud or plot style, then select it before exporting. Profiles are project-wide, not automatically tied to a particular cloud. Use the profile import button to copy a profile from another project or import an older standalone export-settings JSON.
 
 ## Troubleshooting

@@ -253,6 +253,8 @@ class ControlPanel(QWidget):
                 spin.setSuffix(suffix)
             return spin
 
+        self.preview_show_colourbar_check = QCheckBox("Show colour scale")
+        self.preview_show_colourbar_check.setChecked(True)
         self.preview_colourbar_height_spin = preview_spin(0.1, 1.0, 1.0, 0.05, 2)
         self.preview_colourbar_decimals_spin = QSpinBox()
         self.preview_colourbar_decimals_spin.setRange(0, 10)
@@ -268,6 +270,7 @@ class ControlPanel(QWidget):
         preview_colour_form.addRow("Height map (Z):", self.preview_use_heightmap_check)
         preview_colour_form.addRow("Heatmap colours:", self.preview_heatmap_colormap_combo)
         preview_colour_form.addRow("Height-map colours:", self.preview_heightmap_colormap_combo)
+        preview_colour_form.addRow("", self.preview_show_colourbar_check)
         preview_colour_form.addRow("Colour-bar height:", self.preview_colourbar_height_spin)
         preview_colour_form.addRow("Colour-bar decimal places:", self.preview_colourbar_decimals_spin)
         preview_colour_form.addRow("Colour-bar label:", self.preview_colourbar_label)
@@ -370,6 +373,7 @@ class ControlPanel(QWidget):
             "use_heightmap": self.preview_use_heightmap_check,
             "heatmap_colormap": self.preview_heatmap_colormap_combo,
             "heightmap_colormap": self.preview_heightmap_colormap_combo,
+            "show_colourbar": self.preview_show_colourbar_check,
             "colourbar_height": self.preview_colourbar_height_spin,
             "colourbar_decimals": self.preview_colourbar_decimals_spin,
             "colourbar_label": self.preview_colourbar_label,
@@ -936,6 +940,8 @@ class ControlPanel(QWidget):
         self.export_heightmap_colormap_combo.addItems(
             ["viridis", "turbo", "plasma", "inferno", "magma", "cividis", "coolwarm", "height_blue_rose"]
         )
+        self.export_show_colourbar_check = QCheckBox("Show colour scale")
+        self.export_show_colourbar_check.setChecked(True)
         self.export_colourbar_height_spin = QDoubleSpinBox()
         self.export_colourbar_height_spin.setRange(0.1, 1.0)
         self.export_colourbar_height_spin.setValue(1.0)
@@ -1046,6 +1052,7 @@ class ControlPanel(QWidget):
         export_options_layout.addRow("Height map:", self.export_heightmap_check)
         export_options_layout.addRow("Heatmap colours:", self.export_heatmap_colormap_combo)
         export_options_layout.addRow("Height-map colours:", self.export_heightmap_colormap_combo)
+        export_options_layout.addRow("", self.export_show_colourbar_check)
         export_options_layout.addRow("Colour-bar height:", self.export_colourbar_height_spin)
         export_options_layout.addRow("Colour-bar decimal places:", self.export_colourbar_decimals_spin)
         export_options_layout.addRow("Colour-bar label:", self.export_colourbar_label)
@@ -1672,6 +1679,7 @@ class ControlPanel(QWidget):
             "use_heightmap": self.preview_use_heightmap_check.isChecked(),
             "heatmap_colormap": self.preview_heatmap_colormap_combo.currentData(),
             "heightmap_colormap": self.preview_heightmap_colormap_combo.currentText(),
+            "show_colourbar": self.preview_show_colourbar_check.isChecked(),
             "colourbar_height": self.preview_colourbar_height_spin.value(),
             "colourbar_decimals": self.preview_colourbar_decimals_spin.value(),
             "colourbar_label": self.preview_colourbar_label.toPlainText(),
@@ -1711,6 +1719,7 @@ class ControlPanel(QWidget):
             index = self.preview_heatmap_colormap_combo.findData(options.get("heatmap_colormap", "auto"))
             self.preview_heatmap_colormap_combo.setCurrentIndex(index if index >= 0 else 0)
             self.preview_heightmap_colormap_combo.setCurrentText(options.get("heightmap_colormap", "viridis"))
+            self.preview_show_colourbar_check.setChecked(bool(options.get("show_colourbar", True)))
             self.preview_colourbar_height_spin.setValue(float(options.get("colourbar_height", 1.0)))
             self.preview_colourbar_decimals_spin.setValue(int(options.get("colourbar_decimals", 2)))
             self.preview_colourbar_label.setPlainText(options.get("colourbar_label", ""))
@@ -1865,6 +1874,7 @@ class ControlPanel(QWidget):
             "use_heightmap": self.export_heightmap_check.isChecked(),
             "heatmap_colormap": self.export_heatmap_colormap_combo.currentData(),
             "heightmap_colormap": self.export_heightmap_colormap_combo.currentText(),
+            "show_colourbar": self.export_show_colourbar_check.isChecked(),
             "colourbar_height": self.export_colourbar_height_spin.value(),
             "colourbar_decimals": self.export_colourbar_decimals_spin.value(),
             "colourbar_label": self.export_colourbar_label.toPlainText(),
@@ -1908,6 +1918,7 @@ class ControlPanel(QWidget):
         fields = (
             self.export_heatmap_check, self.export_heightmap_check,
             self.export_heatmap_colormap_combo, self.export_heightmap_colormap_combo,
+            self.export_show_colourbar_check,
             self.export_colourbar_height_spin, self.export_colourbar_decimals_spin,
             self.export_colourbar_label, self.export_colourbar_label_font_size_spin,
             self.export_colourbar_tick_font_size_spin, self.export_axis_label_font_size_spin,
@@ -2039,7 +2050,7 @@ class ControlPanel(QWidget):
                 # Older versions exported one profile as a plain JSON object.
                 option_keys = {
                     "use_heatmap", "use_heightmap", "heatmap_colormap", "heightmap_colormap",
-                    "colourbar_height", "colourbar_decimals", "colourbar_label",
+                    "show_colourbar", "colourbar_height", "colourbar_decimals", "colourbar_label",
                     "colourbar_label_font_size", "colourbar_tick_font_size",
                     "axis_label_font_size", "axis_tick_font_size", "z_axis_label_spacing",
                     "z_axis_tick_label_gap", "z_axis_ticks", "z_axis_tick_interval",
@@ -2145,6 +2156,7 @@ class ControlPanel(QWidget):
         colormap_index = self.export_heatmap_colormap_combo.findData(options.get("heatmap_colormap", "auto"))
         self.export_heatmap_colormap_combo.setCurrentIndex(colormap_index if colormap_index >= 0 else 0)
         self.export_heightmap_colormap_combo.setCurrentText(options.get("heightmap_colormap", "viridis"))
+        self.export_show_colourbar_check.setChecked(bool(options.get("show_colourbar", True)))
         self.export_colourbar_height_spin.setValue(float(options.get("colourbar_height", 1.0)))
         self.export_colourbar_decimals_spin.setValue(int(options.get("colourbar_decimals", 2)))
         self.export_colourbar_label.setPlainText(options.get("colourbar_label", ""))
